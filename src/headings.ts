@@ -79,6 +79,7 @@ function getMarkdownListFromHeadings(
       );
       continue;
     } 
+    firstAllowedIteration = false
     lines.push(
       `${'\t'.repeat(heading.level - minLevel)}${prefix} ${getFormattedMarkdownHeading(heading.heading, options)}`,
     )
