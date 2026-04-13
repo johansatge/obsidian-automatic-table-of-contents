@@ -56,6 +56,7 @@ function getMarkdownListFromHeadings(
   const minLevel =
     options.minLevel > 0 ? options.minLevel : Math.min(...headings.map((heading) => heading.level))
   let unallowedLevel = 0
+  let firstAllowedIteration:boolean = true
   for (const heading of headings) {
     if (unallowedLevel > 0 && heading.level > unallowedLevel) continue
     if (heading.level <= unallowedLevel) {
@@ -68,6 +69,17 @@ function getMarkdownListFromHeadings(
     if (heading.level < minLevel) continue
     if (options.maxLevel > 0 && heading.level > options.maxLevel) continue
     if (heading.heading.length === 0) continue
+    // Prevents part of TOC from being escaped in Obsidian when TOC does not start on same level as minLevel
+    if (firstAllowedIteration && (heading.level != minLevel || heading.level != options.minLevel)
+    ) {
+      firstAllowedIteration = false
+      // Prevents tab-escaping behaviour by starting first heading with proper amount of dashes to support its' level heading
+      lines.push(
+        `${"-\t".repeat(heading.level - minLevel)}${prefix} ${getFormattedMarkdownHeading(heading.heading, options)}`,
+      );
+      continue;
+    } 
+    firstAllowedIteration = false
     lines.push(
       `${'\t'.repeat(heading.level - minLevel)}${prefix} ${getFormattedMarkdownHeading(heading.heading, options)}`,
     )
