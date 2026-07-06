@@ -10,6 +10,7 @@ const codeblockIdShort = 'toc'
 interface ProcessorContext {
   sourcePath: string
   addChild: (child: any) => void
+  getSectionInfo: (el: HTMLElement) => { lineStart: number; lineEnd: number; text: string } | null
 }
 
 class ObsidianAutomaticTableOfContents extends Plugin {
@@ -19,9 +20,7 @@ class ObsidianAutomaticTableOfContents extends Plugin {
     await this.loadSettings()
 
     const handler = (sourceText: string, element: HTMLElement, context: ProcessorContext) => {
-      context.addChild(
-        new Renderer(this.app, element, context.sourcePath, sourceText, this.settings),
-      )
+      context.addChild(new Renderer(this.app, element, context, sourceText, this.settings))
     }
     this.registerMarkdownCodeBlockProcessor(codeblockId, handler)
     this.registerMarkdownCodeBlockProcessor(codeblockIdShort, handler)
@@ -65,6 +64,7 @@ function onInsertTocWithDocs(editor: Editor, _view: MarkdownFileInfo): void {
 class Renderer extends MarkdownRenderChild {
   app: App
   element: HTMLElement
+  context: ProcessorContext
   sourcePath: string
   sourceText: string
   pluginSettings: PluginSettings
@@ -72,14 +72,15 @@ class Renderer extends MarkdownRenderChild {
   constructor(
     app: App,
     element: HTMLElement,
-    sourcePath: string,
+    context: ProcessorContext,
     sourceText: string,
     pluginSettings: PluginSettings,
   ) {
     super(element)
     this.app = app
     this.element = element
-    this.sourcePath = sourcePath
+    this.context = context
+    this.sourcePath = context.sourcePath
     this.sourceText = sourceText
     this.pluginSettings = pluginSettings
   }
@@ -111,7 +112,9 @@ class Renderer extends MarkdownRenderChild {
       const headings: HeadingCache[] = metadata?.headings ? metadata.headings : []
       if (options.debugInConsole) debug('Headings', headings)
 
-      const markdown = getMarkdownFromHeadings(headings, options)
+      const sectionInfo = this.context.getSectionInfo(this.element)
+      const codeblockLineStart = sectionInfo ? sectionInfo.lineStart : null
+      const markdown = getMarkdownFromHeadings(headings, options, codeblockLineStart)
       if (options.debugInConsole) debug('Markdown', markdown)
       ;(this.element as any).empty()
       MarkdownRenderer.renderMarkdown(markdown, this.element, this.sourcePath, this)

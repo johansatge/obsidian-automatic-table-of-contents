@@ -11,18 +11,21 @@ import { getFormattedMarkdownHeading, isHeadingAllowed } from './markdown.js'
 export function getMarkdownFromHeadings(
   headings: HeadingCache[],
   options: TableOfContentsOptions,
+  codeblockLineStart: number | null = null,
 ): string {
   const markdownHandlersByStyle = {
     nestedList: getMarkdownNestedListFromHeadings,
     nestedOrderedList: getMarkdownNestedOrderedListFromHeadings,
     inlineFirstLevel: getMarkdownInlineFirstLevelFromHeadings,
   }
+  const scopedHeadings =
+    options.scope === 'section' ? getSectionHeadings(headings, codeblockLineStart) : headings
   let titleMarkdown = ''
   if (options.title && options.title.length > 0) {
     const titleSeparator = options.style === 'inlineFirstLevel' ? ' ' : '\n'
     titleMarkdown += `${options.title}${titleSeparator}`
   }
-  const markdownHeadings = markdownHandlersByStyle[options.style](headings, options)
+  const markdownHeadings = markdownHandlersByStyle[options.style](scopedHeadings, options)
   if (markdownHeadings === null) {
     if (options.hideWhenEmpty) {
       return ''
@@ -30,6 +33,35 @@ export function getMarkdownFromHeadings(
     return `${titleMarkdown}_Table of contents: no headings found_`
   }
   return titleMarkdown + markdownHeadings
+}
+
+/**
+ * Slice a document's headings down to the descendants of the heading immediately
+ * preceding a given line (the "anchor"). Used to scope a table of contents to a section.
+ * @param headings - Full list of headings from Obsidian's metadata cache
+ * @param codeblockLineStart - Line number of the codeblock that requested the scoped TOC, or null
+ * @returns Headings that are descendants of the anchor heading, or the full list if no anchor is found
+ */
+export function getSectionHeadings(
+  headings: HeadingCache[],
+  codeblockLineStart: number | null,
+): HeadingCache[] {
+  if (codeblockLineStart === null) return headings
+  let anchorIndex = -1
+  for (const [index, heading] of headings.entries()) {
+    if (heading.position.start.line < codeblockLineStart) {
+      anchorIndex = index
+    }
+  }
+  // No heading precedes the codeblock: fall back to document scope
+  if (anchorIndex === -1) return headings
+  const anchorLevel = headings[anchorIndex]?.level ?? 0
+  const sectionHeadings: HeadingCache[] = []
+  for (const heading of headings.slice(anchorIndex + 1)) {
+    if (heading.level <= anchorLevel) break
+    sectionHeadings.push(heading)
+  }
+  return sectionHeadings
 }
 
 function getMarkdownNestedListFromHeadings(

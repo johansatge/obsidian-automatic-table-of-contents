@@ -53,6 +53,12 @@ const availableOptions: AvailableOptions = {
     default: DEFAULT_OPTIONS.hideWhenEmpty,
     comment: 'Hide TOC if no headings are found',
   },
+  scope: {
+    type: 'value',
+    default: DEFAULT_OPTIONS.scope,
+    values: ['document', 'section'],
+    comment: 'Scope of the table of contents (document|section)',
+  },
   debugInConsole: {
     type: 'boolean',
     default: false,
@@ -110,6 +116,7 @@ export function parseOptionsFromSourceText(
     exclude: DEFAULT_OPTIONS.exclude,
     includeLinks: DEFAULT_OPTIONS.includeLinks,
     hideWhenEmpty: DEFAULT_OPTIONS.hideWhenEmpty,
+    scope: DEFAULT_OPTIONS.scope,
     debugInConsole: DEFAULT_OPTIONS.debugInConsole,
   }
 

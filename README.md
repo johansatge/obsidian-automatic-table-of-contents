@@ -75,7 +75,27 @@ The following options are available:
 | `exclude` | _None_ | Exclude headings with a [regexp](https://en.wikipedia.org/wiki/Regular_expression) (example: `/Some heading/i`) |
 | `includeLinks` | `true` | Make headings clickable |
 | `hideWhenEmpty` | `false` | Hide TOC if no headings are found |
+| `scope` | `document` | Scope of the table of contents (`document` for the whole note, `section` to only include the descendants of the heading right above the codeblock) |
 | `debugInConsole` | `false` | Print debug info in Obsidian console |
+
+### Scoping the table of contents to a section
+
+By default, the table of contents lists every heading in the note (`scope: document`).
+Setting `scope: section` restricts it to the descendants of the heading placed immediately above the codeblock, which is useful for a per-section mini TOC.
+
+````markdown
+## Some section
+
+```table-of-contents
+scope: section
+```
+
+### A subsection of "Some section"
+
+#### Another subsection
+````
+
+With `scope: section`, the table of contents above only lists `### A subsection of "Some section"` and `#### Another subsection`, ignoring any other heading in the note (including `## Some section` itself). If the codeblock isn't preceded by any heading, it falls back to `scope: document`.
 
 ## Limitations and known bugs
 
