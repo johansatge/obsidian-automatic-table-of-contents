@@ -10,6 +10,7 @@ export interface TableOfContentsOptions {
   exclude: RegExp | null
   includeLinks: boolean
   hideWhenEmpty: boolean
+  scope: 'document' | 'section'
   debugInConsole: boolean
 }
 
@@ -26,5 +27,6 @@ export const DEFAULT_OPTIONS = {
   exclude: null,
   includeLinks: true,
   hideWhenEmpty: false,
+  scope: 'document',
   debugInConsole: false,
 } as const satisfies TableOfContentsOptions

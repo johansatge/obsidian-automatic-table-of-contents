@@ -14,6 +14,7 @@ describe('Options', () => {
       exclude: null,
       includeLinks: true,
       hideWhenEmpty: false,
+      scope: 'document',
       debugInConsole: false,
     })
   })
@@ -40,6 +41,7 @@ describe('Options', () => {
       exclude: /test#2/gi,
       includeLinks: false,
       hideWhenEmpty: true,
+      scope: 'document',
       debugInConsole: true,
     })
   })
@@ -123,6 +125,14 @@ describe('Options', () => {
         expect((error as Error).message).toContain('Invalid value')
       }
     })
+    test('On scope', () => {
+      try {
+        const options = parseOptionsFromSourceText('scope: someInvalidScope')
+        expect(options.scope).toEqual('Should have thrown')
+      } catch (error) {
+        expect((error as Error).message).toContain('Invalid value')
+      }
+    })
     test('On debugInConsole', () => {
       try {
         const options = parseOptionsFromSourceText('debugInConsole: yes')
@@ -153,6 +163,7 @@ describe('Options', () => {
         exclude: null,
         includeLinks: false,
         hideWhenEmpty: true,
+        scope: 'document',
         debugInConsole: false,
       })
     })

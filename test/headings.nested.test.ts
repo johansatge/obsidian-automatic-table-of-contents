@@ -148,6 +148,28 @@ describe('Nested headings', () => {
     expect(md).toEqual(expectedMd)
   })
 
+  test('Returns indented list scoped to a section', () => {
+    const options = parseOptionsFromSourceText('scope: section')
+    // Codeblock placed right after "Title 1 level 1" (line 0), which is the anchor heading
+    const md = getMarkdownFromHeadings(toHeadingCache(testStandardHeadings), options, 1)
+    const expectedMd = sanitizeMd(`
+- [[#Title 1 level 2|Title 1 level 2]]
+  - [[#Title 1 level 3|Title 1 level 3]]
+`)
+    expect(md).toEqual(expectedMd)
+  })
+
+  test('Returns indented list scoped to a section, combined with minLevel', () => {
+    const options = parseOptionsFromSourceText('scope: section')
+    options.minLevel = 3
+    // Codeblock placed right after "Title 1 level 1" (line 0)
+    const md = getMarkdownFromHeadings(toHeadingCache(testStandardHeadings), options, 1)
+    const expectedMd = sanitizeMd(`
+- [[#Title 1 level 3|Title 1 level 3]]
+`)
+    expect(md).toEqual(expectedMd)
+  })
+
   test('Returns indented list with excludes', () => {
     const options = parseOptionsFromSourceText('')
     options.includeLinks = false
